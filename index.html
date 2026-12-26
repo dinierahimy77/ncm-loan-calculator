@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCM Loan Calculator</title>
+<meta name="description" content="Motorcycle loan calculator: pick a model, set the deposit, and share a poster with the monthly instalments.">
+<meta name="theme-color" content="#0b2552">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="site.webmanifest">
+<style>
+@font-face{font-family:'Anton';src:url(fonts/anton.woff2) format('woff2');font-display:block}
+  :root { --biru: #0b2552; --biru2: #1848a8; --emas: #e3b23c; --latar: #eaf0fa; --garis: #d3dcee; --teks: #1b1d24; --kelabu: #5b6a86; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--latar); color: var(--teks); }
+  header { background: linear-gradient(135deg, var(--biru), #16397d); color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+    border-bottom: 3px solid var(--emas); flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 18px; flex: 1 1 auto; }
+  header input { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 10px; border-radius: 8px; border: 1px solid #2a4a8c;
+    background: #13306a; color: #fff; width: 170px; min-width: 0; }
+  header input::placeholder { color: #9fb0d4; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 16px; padding: 14px 16px; height: calc(100vh - 62px); }
+  .senarai { overflow-y: auto; min-height: 0; }
+  .alat { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .alat input[type=search] { font: inherit; padding: 9px 12px; border: 1px solid var(--garis); border-radius: 10px; }
+  .togol { font-size: 14px; display: flex; gap: 6px; align-items: center; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kad { background: #fff; border: 1px solid var(--garis); border-radius: 10px; padding: 6px; cursor: pointer; text-align: center; }
+  .kad img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; display: block; }
+  .kad b { display: block; font-size: 12px; margin-top: 2px; }
+  .kad span { font-size: 12px; color: var(--biru2); font-weight: 700; }
+  body.tempah .kawal > label { display: none; }
+  .kad.pilih { outline: 3px solid var(--biru2); }
+  .panel { background: #f5f8fd; border: 1px solid var(--garis); border-radius: 16px; padding: 16px; display: grid;
+    grid-template-columns: 170px minmax(0, 1fr); gap: 14px; align-items: start; min-height: 0; }
+  .kawal { display: flex; flex-direction: column; gap: 10px; }
+  .kawal label { font-size: 11px; font-weight: 700; color: var(--kelabu); display: flex; flex-direction: column; gap: 3px; }
+  .kawal input { font: inherit; font-size: 15px; font-weight: 600; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--garis); width: 100%; }
+  button { font: inherit; font-weight: 700; font-size: 13px; border: 0; border-radius: 8px; padding: 9px 10px; background: var(--biru2); color: #fff; cursor: pointer; }
+  button:hover { background: var(--biru); }
+  .aksi { display: flex; flex-direction: column; gap: 6px; }
+  .bingkai { position: relative; width: fit-content; max-width: calc(100% - 104px); margin: 0 auto; }
+  canvas { max-width: 100%; max-height: calc(100vh - 130px); width: auto; height: auto; display: block; border-radius: 12px; box-shadow: 0 6px 20px rgba(11, 37, 82, .15); background: #fff; }
+  .anak { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; padding: 0; font-size: 22px; }
+  .anak.kiri { left: -50px; } .anak.kanan { right: -50px; }
+  .label { text-align: center; margin-top: 8px; }
+  .label span { background: var(--biru); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
+  #toast { position: fixed; left: 16px; bottom: 16px; background: var(--biru); color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 600;
+    font-size: 14px; opacity: 0; transition: .2s; pointer-events: none; max-width: 80vw; }
+  #toast.tunjuk { opacity: 1; }
+  #balik { display: none; justify-self: start; background: #fff; color: var(--biru); border: 1px solid var(--garis); padding: 8px 14px; }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; height: auto; }
+    .senarai { max-height: none; overflow: visible; }
+    /* telefon: senarai model dulu; tekan model -> pratonton skrin penuh (body.lihat) */
+    .panel { display: none; }
+    body.lihat .senarai { display: none; }
+    body.lihat .panel { display: grid; }
+    #balik { display: block; }
+    .panel { grid-template-columns: 1fr; }
+    .kawal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+    .kawal label { white-space: nowrap; }
+    .kawal .aksi { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    header input { flex: 1 1 140px; width: auto; }
+    /* poster 4:3 penuh lebar, tukar warna dengan swipe */
+    .bingkai { width: 100%; max-width: 100%; } canvas { width: 100%; max-height: none; } .anak { display: none !important; }
+    body.lihat main { padding: 8px 6px; } body.lihat .panel { padding: 10px 6px; border: 0; background: transparent; }
+  }
+  .cust { grid-column: 1 / -1; background: #fff; border: 1px solid var(--garis); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .cust h3 { margin: 0; font-size: 13px; color: var(--biru); }
+  .cust label { font-size: 11px; font-weight: 700; color: var(--kelabu); display: flex; flex-direction: column; gap: 3px; }
+  .cust input, .cust select, .cust textarea { font: inherit; font-size: 15px; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--garis); width: 100%; background: #fff; }
+  .cust textarea { font-size: 13px; min-height: 120px; resize: vertical; }
+  .cust .baris2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cust .togol { font-size: 13px; font-weight: 600; color: var(--teks); flex-direction: row; }
+  .cust .togol input { width: auto; margin: 0; } .cust .togol { align-items: center; gap: 8px; }
+  .cust .wa { background: #1fa855; } .cust .wa:hover { background: #168a44; }
+  .cust .amaran { font-size: 12px; color: #b3261e; font-weight: 600; }
+  .cust .nota { font-size: 11px; color: var(--kelabu); line-height: 1.4; }
+  body.tempah .cust .loan-je { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧮 NCM Loan Calculator</h1>
+  <input id="s-nama" maxlength="30" placeholder="Salesman name">
+  <input id="s-tel" maxlength="20" inputmode="tel" placeholder="Phone number">
+</header>
+<main>
+  <section class="senarai">
+    <div class="alat">
+      <input type="search" id="cari" placeholder="Search model">
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section class="panel">
+    <button id="balik">‹ Models</button>
+    <div class="kawal">
+      <label>Principal (RM)<input id="principal" type="number" inputmode="decimal" min="0"></label>
+      <label>Deposit (RM)<input id="deposit" type="number" inputmode="decimal" min="0"></label>
+      <label>Flat rate (%)<input id="kadar" type="number" inputmode="decimal" min="0" step="0.001"></label>
+      <div class="aksi">
+        <button id="kongsi">📤 Share</button>
+        <button id="salin">📋 Copy</button>
+        <button id="simpan">⬇ Save</button>
+      </div>
+    </div>
+    <div>
+      <div class="bingkai">
+        <canvas id="poster" width="1440" height="1080"></canvas>
+        <button class="anak kiri" id="kiri" aria-label="Previous colour">‹</button>
+        <button class="anak kanan" id="kanan" aria-label="Next colour">›</button>
+      </div>
+      <div class="label"><span id="label-warna"></span></div>
+      <div class="cust">
+        <h3>👤 Customer (WhatsApp)</h3>
+        <label>Nama customer<input id="c-nama" maxlength="40" placeholder="cth: Faisal"></label>
+        <label>No telefon customer<input id="c-tel" inputmode="tel" maxlength="20" placeholder="cth: 0187679459"></label>
+        <label>Panggilan<select id="c-pgl"><option>Salam bos</option><option>Salam kak</option><option>Hello boss</option><option>Hello kak</option></select></label>
+        <label class="loan-je">Deposit customer minta (RM)<input id="c-dep" type="number" inputmode="decimal" min="0" placeholder="kosong = minimum"></label>
+        <label class="togol loan-je"><input type="checkbox" id="c-cash"> Customer nak cash</label>
+        <div class="amaran" id="c-amaran" hidden></div>
+        <label>Ayat (boleh edit)<textarea id="c-ayat"></textarea></label>
+        <div class="baris2">
+          <button class="wa" id="c-chat">💬 Buka chat</button>
+          <button class="wa" id="c-share">🖼️ Share poster</button>
+        </div>
+        <div class="nota">Nombor dah save: tekan <b>Share poster</b> je (poster + ayat sekali).<br>Nombor baru: <b>Buka chat</b> &rarr; send ayat &rarr; balik sini &rarr; <b>Share poster</b> &rarr; pilih chat paling atas.</div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+<script src="data.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const W = 1440, H = 1080, X = (f) => f * W, Y = (f) => f * H;
+const IMPACT = "'Anton', Impact, 'Arial Narrow Bold', sans-serif", HITAM = "'Arial Black', 'Arial', sans-serif", TEBAL = "Arial, sans-serif";
+const NAVY = "rgb(14,32,70)", BIRU2 = "#1848a8", MERAH = "rgb(226,30,45)", GELAP = "#141418";
+const SEGOE = "'Segoe UI', system-ui, -apple-system, Roboto, sans-serif";
+const BERAT = "'Segoe UI Black', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif";
+const imej = {};
+function muatImej(src) {
+  if (!imej[src]) imej[src] = new Promise((jadi) => { const i = new Image(); i.onload = () => jadi(i); i.onerror = () => { delete imej[src]; jadi(null); }; i.src = src; });
+  return imej[src];
+}
+const rm = (n) => "RM" + Math.ceil(Number(n) || 0).toLocaleString("en-MY");
+const bulanan = (p, d, k, t) => { const L = Math.max(0, p - d), b = t * 12; return b ? Math.ceil(+((L + L * k / 100 * b) / b).toFixed(6)) : 0; };
+const cash = (m) => rm(m.harga);
+let semasa = null, slaid = [], indeks = 0;
+const simpan = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* abaikan */ } };
+const baca = (k, l) => { try { return localStorage.getItem(k) ?? l; } catch (e) { return l; } };
+
+// ---------- lukisan ----------
+function muat(ctx, teks, font, px, maks) {
+  while (px > 10) { ctx.font = font.replace("{px}", px); if (ctx.measureText(teks).width <= maks) break; px -= 2; }
+  return px;
+}
+function teks(ctx, t, x, y, font, px, warna, align = "center", base = "middle", maks = 1e9) {
+  muat(ctx, t, font, px, maks); ctx.fillStyle = warna; ctx.textAlign = align; ctx.textBaseline = base; ctx.fillText(t, x, y);
+}
+function jarakHuruf(ctx, t, x, y, font, px, warna, sp) {
+  ctx.font = font.replace("{px}", px); ctx.fillStyle = warna; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+  const w = [...t].reduce((a, c) => a + ctx.measureText(c).width, 0) + sp * (t.length - 1);
+  let cx = x - w / 2; for (const c of t) { ctx.fillText(c, cx, y); cx += ctx.measureText(c).width + sp; }
+}
+function kotak(ctx, x0, y0, x1, y1, r, isi, garis, lebar) {
+  ctx.beginPath(); ctx.roundRect(x0, y0, x1 - x0, y1 - y0, r);
+  if (isi) { ctx.fillStyle = isi; ctx.fill(); }
+  if (garis) { ctx.strokeStyle = garis; ctx.lineWidth = lebar; ctx.stroke(); }
+}
+function bayang(ctx, fn, blur = 18, turun = 6, legap = 0.22) {
+  ctx.save(); ctx.shadowColor = `rgba(0,0,0,${legap})`; ctx.shadowBlur = blur; ctx.shadowOffsetY = turun; fn(); ctx.restore();
+}
+function logo(ctx, im, x0, y0, x1, y1, align = "m") {
+  if (!im) return;
+  const s = Math.min((x1 - x0) / im.width, (y1 - y0) / im.height), w = im.width * s, h = im.height * s;
+  const x = align === "l" ? x0 : align === "r" ? x1 - w : (x0 + x1 - w) / 2;
+  ctx.drawImage(im, x, (y0 + y1 - h) / 2, w, h);
+}
+function ikon(ctx, jenis, cx, cy, r) {
+  ctx.save(); ctx.fillStyle = "#26262e"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  if (jenis === "web") { ctx.strokeStyle = "#26262e"; ctx.lineWidth = r * 0.16; ctx.stroke(); ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.45, r, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.stroke(); ctx.restore(); return; }
+  ctx.fill(); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = `900 ${Math.round(r * 1.25)}px ${TEBAL}`; ctx.fillText({ fb: "f", tt: "♪", ig: "◎" }[jenis] || "", cx, cy + r * 0.06); ctx.restore();
+}
+let giliran = 0, lukisan;
+function lukis() { return lukisan = lukisPoster(++giliran); }
+async function lukisPoster(no) {
+  // Poster pinjaman 4:3 landskap (1440x1080) — gaya "Minimal garis halus", sama seperti Studio
+  const m = semasa; if (!m) return;
+  const ctx = $("#poster").getContext("2d");
+  const p = Number($("#principal").value) || 0, d = Math.max(0, Number($("#deposit").value) || 0), k = Number($("#kadar").value) || 0;
+  const tahun = Array.from({ length: m.tahun }, (_, i) => i + 1), bln = tahun.map((t) => bulanan(p, d, k, t));
+  const x = slaid[indeks], warna = x.warna === "semua" ? m.warna : [m.warna[x.warna]];
+  const [ncm, jenama, rakan, ...gmb] = await Promise.all([muatImej(DATA.logo.ncm), DATA.logo.jenama[m.jenama] ? muatImej(DATA.logo.jenama[m.jenama]) : null,
+    muatImej(DATA.logo.rakan), ...warna.map((w) => muatImej(w.img))]);
+  const lm = m.logoModel && DATA.logo.model && DATA.logo.model[m.logoModel] ? await muatImej(DATA.logo.model[m.logoModel]) : null;
+  if (no !== giliran) return lukisan;
+  const nama = $("#s-nama").value.trim().toUpperCase(), tel = $("#s-tel").value.trim();
+  const tLogo = rakan ? Math.min(66, (X(0.97) - X(0.03)) * rakan.height / rakan.width) : 66;
+  const baris = Math.max(tel ? 76 : 0, tLogo), kaki = H - (14 + baris + 8 + 24);
+  const ukur = (t) => ctx.measureText(t).width;
+  const MIRING = `italic 700 {px}px ${SEGOE}`, MIRING_HITAM = `italic 900 {px}px ${BERAT}`, KELABU = "rgb(110,120,140)";
+  const akhiran = m.nota ? m.nota.toUpperCase() : "OTR";
+  // latar
+  const g = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, Math.hypot(W, H) / 2);
+  g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#eceff4"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // kepala: logo, nama model + garis merah
+  logo(ctx, ncm, X(0.025), Y(0.02), X(0.15), Y(0.135), "l");
+  if (jenama) logo(ctx, jenama, X(0.79), Y(0.03), X(0.975), Y(0.115), "r");
+  else teks(ctx, m.jenama.toUpperCase(), X(0.975), Y(0.07), `900 {px}px ${BERAT}`, 44, "#da2028", "right");
+  let gw;
+  if (lm) {
+    // logo model (ganti nama) + akhiran kecil di kanan
+    // saiz seragam ikut luas visual (logo lebar tak jadi terlalu besar), had tinggi & lebar
+    // saiz besar: penuhkan kotak tajuk (tinggi maks 104, lebar maks 46% poster); logoSkala untuk logo tertentu
+    const ak = (m.akhirLogo || "").toUpperCase(), nisbahL = lm.width / lm.height, hMaks = 104, wMaks = W * 0.46;
+    let lh = Math.min(hMaks, (ak ? wMaks * 0.72 : wMaks) / nisbahL) * (m.logoSkala || 1), lw = lh * nisbahL;
+    let fa = Math.round(Math.min(54, Math.max(40, lh * 0.55))), aw = 0, sela = ak ? 22 : 0;
+    if (ak) { ctx.font = MIRING_HITAM.replace("{px}", fa); aw = ukur(ak); while (lw + sela + aw > W * 0.5 && fa > 22) { fa -= 2; ctx.font = MIRING_HITAM.replace("{px}", fa); aw = ukur(ak); } }
+    const jum = lw + sela + aw, lx = X(0.5) - jum / 2, ly = Y(0.095) - lh / 2;
+    ctx.drawImage(lm, lx, ly, lw, lh);
+    if (ak) teks(ctx, ak, lx + lw + sela, ly + lh, MIRING_HITAM, fa, MERAH, "left", "alphabetic");
+    gw = Math.max(jum + 120, W * 0.3);
+  } else {
+    const tajuk = m.model.toUpperCase(), ft = muat(ctx, tajuk, MIRING_HITAM, 66, W * 0.5);
+    teks(ctx, tajuk, X(0.5), Y(0.075), MIRING_HITAM, ft, NAVY);
+    gw = Math.max(ukur(tajuk) + 120, W * 0.3);
+  }
+  if (!lm) { ctx.fillStyle = MERAH; ctx.fillRect(X(0.5) - gw / 2, Y(0.138), gw, 9); }  // garis merah hanya untuk tajuk teks
+  // kiri: deposit & bulanan (model booking: OPEN FOR BOOKING + spesifikasi)
+  const x0 = X(0.045), x1 = X(0.37);
+  let yy = Y(0.19);
+  if (m.booking) {
+    const rh = 92;
+    ctx.save(); ctx.translate(x0, yy); ctx.transform(1, 0, -0.12, 1, 0, 0);
+    kotak(ctx, 6, 0, x1 - x0 + 6, rh, 10, MERAH); ctx.restore();
+    teks(ctx, "OPEN FOR BOOKING", (x0 + x1) / 2, yy + rh / 2 + 2, MIRING_HITAM, 50, "#fff", "center", "middle", x1 - x0 - 36);
+    yy += rh + 26;
+    teks(ctx, "SPESIFIKASI", x0, yy, MIRING_HITAM, 32, KELABU, "left", "top");
+    ctx.fillStyle = MERAH; ctx.fillRect(x0, yy + 46, x1 - x0, 5);
+    const ly0 = yy + 62, ly1 = kaki - 24, nb = m.spec.length, bh = Math.min((ly1 - ly0) / nb, 96), lw = (x1 - x0) * 0.4;
+    m.spec.forEach(([lbl, utama, kecil], i) => {
+      const cy = ly0 + (i + 0.5) * bh, r = Math.min(bh * 0.3, 26);
+      kotak(ctx, x0, cy - r, x0 + lw - 10, cy + r, r, NAVY);
+      teks(ctx, lbl.toUpperCase(), x0 + (lw - 10) / 2, cy, MIRING, Math.round(Math.min(26, bh * 0.3)), "#fff", "center", "middle", lw - 34);
+      const ada = !!kecil, pxU = Math.round(Math.min(44, bh * (ada ? 0.44 : 0.52)));
+      teks(ctx, utama, x1 - 6, ada ? cy - bh * 0.1 : cy, MIRING_HITAM, pxU, NAVY, "right", "middle", x1 - x0 - lw - 10);
+      if (ada) teks(ctx, kecil, x1 - 6, cy + bh * 0.25, MIRING, Math.round(Math.min(20, bh * 0.22)), KELABU, "right", "middle", x1 - x0 - lw - 10);
+      if (i < nb - 1) { ctx.fillStyle = "rgb(214,220,232)"; ctx.fillRect(x0, ly0 + (i + 1) * bh - 1, x1 - x0, 2); }
+    });
+  } else {
+  teks(ctx, "DEPOSIT", x0, yy, MIRING_HITAM, 32, KELABU, "left", "top");
+  teks(ctx, d ? rm(d) : "TANPA DEPOSIT", x0, yy + 42, MIRING_HITAM, 88, NAVY, "left", "top", x1 - x0);
+  yy += 156;
+  teks(ctx, "BULANAN", x0, yy, MIRING_HITAM, 32, KELABU, "left", "top");
+  ctx.fillStyle = MERAH; ctx.fillRect(x0, yy + 46, x1 - x0, 5);
+  const ly0 = yy + 62, ly1 = kaki - 24, nb = bln.length, bh = Math.min((ly1 - ly0) / nb, 96), lw = (x1 - x0) * 0.4;
+  const pxT = Math.min(34, bh * 0.4) * 0.9, pxN = Math.min(50, bh * 0.56);
+  bln.forEach((b, i) => {
+    const cy = ly0 + (i + 0.5) * bh, r = bh * 0.32;
+    kotak(ctx, x0, cy - r, x0 + lw - 10, cy + r, r, NAVY);
+    teks(ctx, `${tahun[i]} TAHUN`, x0 + (lw - 10) / 2, cy, MIRING, Math.round(pxT), "#fff", "center", "middle", lw - 30);
+    teks(ctx, rm(b), x1 - 6, cy, MIRING_HITAM, Math.round(pxN), NAVY, "right", "middle", x1 - x0 - lw - 10);
+    if (i < nb - 1) { ctx.fillStyle = "rgb(214,220,232)"; ctx.fillRect(x0, ly0 + (i + 1) * bh - 1, x1 - x0, 2); }
+  });
+  }
+  // kanan bawah: harga cash (bingkai) + harga loan kecil
+  const cx = X(0.68), yb = kaki - 70, lbl = m.booking ? `${rm(m.julat[0])} – ${rm(m.julat[1])}` : `CASH ${cash(m)} ${akhiran}`;
+  const fc = muat(ctx, lbl, MIRING_HITAM, 46, W * 0.5), cw = ukur(lbl) + 80, ch = 86;
+  kotak(ctx, cx - cw / 2, yb - ch, cx + cw / 2, yb, ch / 2, "#fff", NAVY, 5);
+  teks(ctx, lbl, cx, yb - ch / 2, MIRING_HITAM, fc, NAVY);
+  teks(ctx, m.booking ? `ANGGARAN HARGA · ${akhiran}` : `HARGA LOAN ${rm(p)} ${akhiran}`, cx, kaki - 34, MIRING, 26, KELABU);
+  // motor: semua warna sebaris
+  const mx0 = X(0.39), mx1 = X(0.975), my0 = Y(0.17), my1 = yb - 100, n = gmb.length, label = n > 1 ? 40 : 0;
+  const nisbah = gmb.reduce((a, i) => a + (i ? i.width / i.height : 1.4), 0) / Math.max(1, n);
+  const tindih = n > 1 ? (m.hadap ? 0.6 : 1.04) : 1;
+  const lebar = Math.min((mx1 - mx0) / (1 + tindih * (n - 1)), (my1 - my0 - label) * nisbah), tinggi = lebar / nisbah;
+  const atas = my0 + (my1 - my0 - tinggi - label) / 2, mula = mx0 + (mx1 - mx0 - (lebar + lebar * tindih * (n - 1))) / 2;
+  const urutan = [...Array(n).keys()]; if (m.hadap !== "kiri") urutan.reverse();
+  for (const i of urutan) {
+    const im = gmb[i]; if (!im) continue;
+    const bx = mula + i * lebar * tindih, s = Math.min(lebar / im.width, tinggi / im.height), w = im.width * s, h = im.height * s;
+    const gx = bx + (lebar - w) / 2, gy = atas + tinggi - h;
+    const sg = ctx.createRadialGradient(gx + w / 2, atas + tinggi, 1, gx + w / 2, atas + tinggi, w * 0.5);
+    sg.addColorStop(0, "rgba(0,0,0,.28)"); sg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.save(); ctx.translate(gx + w / 2, atas + tinggi); ctx.scale(1, 0.12); ctx.translate(-(gx + w / 2), -(atas + tinggi));
+    ctx.fillStyle = sg; ctx.fillRect(gx - w * 0.1, atas + tinggi - w * 0.5, w * 1.2, w); ctx.restore();
+    ctx.drawImage(im, gx, gy, w, h);
+  }
+  if (n > 1) warna.forEach((w, i) => teks(ctx, (w.nama || "").toUpperCase(), mula + i * lebar * tindih + lebar / 2, atas + tinggi + 6,
+    `600 {px}px ${SEGOE}`, 22, "rgb(40,40,48)", "center", "top", lebar * tindih - 8));
+  // kaki: [HUBUNGI SAYA · nama | telefon] kiri, jalur logo kanan, nota kecil (tanpa web / media sosial)
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, kaki, W, H - kaki);
+  const ky = kaki + 14, kcy = ky + baris / 2;
+  let lx0 = X(0.03);
+  if (tel) {
+    teks(ctx, "HUBUNGI SAYA", X(0.03), ky + 2, `600 {px}px ${SEGOE}`, 15, "#78787f", "left", "top");
+    const r = 19, pisah = 18, lebarMaks = X(0.47) - X(0.03);
+    let px = 40;
+    const jumlah = (s) => { ctx.font = `900 ${s}px ${HITAM}`; return (nama ? ukur(nama) + pisah * 2 + 4 : 0) + 2 * r + 10 + ukur(tel); };
+    while (px > 18 && jumlah(px) > lebarMaks) px -= 2;
+    const ty = kcy + 10; let xx = X(0.03);
+    ctx.font = `900 ${px}px ${HITAM}`; ctx.fillStyle = GELAP; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    if (nama) { ctx.fillText(nama, xx, ty); xx += ukur(nama) + pisah; ctx.fillStyle = BIRU2; ctx.fillRect(xx, ty - 17, 4, 34); xx += 4 + pisah; }
+    ctx.fillStyle = "#25af52"; ctx.beginPath(); ctx.arc(xx + r, ty, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = `900 20px ${TEBAL}`; ctx.textAlign = "center"; ctx.fillText("✆", xx + r, ty + 1);
+    ctx.fillStyle = GELAP; ctx.font = `900 ${px}px ${HITAM}`; ctx.textAlign = "left"; ctx.fillText(tel, xx + 2 * r + 10, ty);
+    lx0 = X(0.50);
+  }
+  logo(ctx, rakan, lx0, kcy - tLogo / 2, X(0.97), kcy + tLogo / 2);
+  teks(ctx, m.booking ? "*Harga & spesifikasi adalah anggaran, tertakluk kepada pengumuman rasmi." : "*Tertakluk kepada terma & syarat serta kelulusan pinjaman.", W / 2, ky + baris + 8 + 12, `{px}px ${TEBAL}`, 12, "#78787f");
+  $("#label-warna").textContent = slaid.length > 1 ? `${x.nama} · ${indeks + 1}/${slaid.length}` : "";
+  $("#label-warna").hidden = slaid.length < 2;
+  $("#kiri").hidden = $("#kanan").hidden = slaid.length < 2;
+}
+
+// ---------- UI ----------
+function grid() {
+  const cari = $("#cari").value.trim().toLowerCase();
+  $("#grid").replaceChildren(...DATA.motor.filter((m) => `${m.jenama} ${m.model}`.toLowerCase().includes(cari)).map((m) => {
+    const k = document.createElement("div"); k.className = "kad" + (semasa && semasa.id === m.id ? " pilih" : "");
+    k.innerHTML = `<img alt="" loading="lazy" src="${m.warna[0] ? m.warna[0].img : ""}"><b>${m.jenama} ${m.model}</b><span>${m.booking ? "Open for booking" : rm(bulanan(m.loan, m.deposit, m.kadar, m.tahun)) + "/mo"}</span>`;
+    k.onclick = () => pilih(m);
+    return k;
+  }));
+}
+const telefon = () => matchMedia("(max-width: 900px)").matches;
+$("#balik").onclick = () => history.back();
+function bukaPratonton() {
+  if (!telefon() || document.body.classList.contains("lihat")) return;
+  document.body.classList.add("lihat"); history.pushState({ lihat: 1 }, ""); window.scrollTo(0, 0);
+}
+window.addEventListener("popstate", () => document.body.classList.remove("lihat"));
+function pilih(m, buka = true) {
+  if (buka) bukaPratonton();
+  semasa = m; indeks = 0;
+  slaid = [{ warna: "semua", nama: "All" }, ...(m.warna.length > 1 ? m.warna.map((w, i) => ({ warna: i, nama: w.nama || `Colour ${i + 1}` })) : [])];
+  document.body.classList.toggle("tempah", !!m.booking);
+  $("#principal").value = m.loan || 0; $("#deposit").value = m.deposit || 0; $("#kadar").value = m.kadar || 0;
+  grid(); lukis();
+}
+let pemasa;
+const kemas = () => { clearTimeout(pemasa); pemasa = setTimeout(lukis, 40); };
+for (const id of ["#principal", "#deposit", "#kadar"]) $(id).addEventListener("input", kemas);
+for (const id of ["#s-nama", "#s-tel"]) $(id).addEventListener("input", () => { simpan("ncm_" + id.slice(3), $(id).value); kemas(); });
+$("#cari").oninput = grid;
+const gerak = (a) => { if (slaid.length < 2) return; indeks = (indeks + a + slaid.length) % slaid.length; lukis(); };
+$("#kiri").onclick = () => gerak(-1); $("#kanan").onclick = () => gerak(1);
+document.addEventListener("keydown", (e) => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return; if (e.key === "ArrowRight") gerak(1); if (e.key === "ArrowLeft") gerak(-1); });
+let mulaX = null;
+$("#poster").addEventListener("touchstart", (e) => { mulaX = e.touches[0].clientX; }, { passive: true });
+$("#poster").addEventListener("touchend", (e) => { if (mulaX === null) return; const dx = e.changedTouches[0].clientX - mulaX; if (Math.abs(dx) > 40) gerak(dx < 0 ? 1 : -1); mulaX = null; });
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("tunjuk"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("tunjuk"), 2600); }
+const namaFail = () => `NCM_${semasa.model.replace(/[^A-Za-z0-9]+/g, "-")}_${semasa.booking ? "Booking" : "Loan_RM" + Math.round(Number($("#deposit").value) || 0)}.jpg`;
+const blob = async (jenis = "image/jpeg") => { await lukis(); return new Promise((r) => $("#poster").toBlob(r, jenis, 0.92)); };
+// Dalam app Android (NCM Loan Calculator APK): Save / Share / Copy melalui jambatan window.NCMK
+const apk = () => window.NCMK ? $("#poster").toDataURL("image/jpeg", 0.92).split(",")[1] : null;
+$("#simpan").onclick = async () => {
+  if (window.NCMK) { NCMK.simpan(apk(), namaFail()); return; } const a = document.createElement("a"); a.href = URL.createObjectURL(await blob()); a.download = namaFail(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+$("#kongsi").onclick = async () => {
+  if (window.NCMK) { NCMK.kongsi(apk(), namaFail()); return; }
+  const f = new File([await blob()], namaFail(), { type: "image/jpeg" });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { /* dibatalkan */ } }
+  else toast("Sharing isn't supported here — use Save.");
+};
+$("#salin").onclick = async () => {
+  if (window.NCMK) { NCMK.salin(apk(), namaFail()); return; }
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob("image/png") })]); toast("Poster copied ✓"); }
+  catch (e) { toast("Copy isn't supported here — use Save."); }
+};
+// ---------- Customer / WhatsApp ----------
+const cKey = { nama: "#c-nama", tel: "#c-tel", pgl: "#c-pgl", dep: "#c-dep" };
+let ayatDiubah = false, chatDibuka = "";
+const num = (v) => Math.ceil(Number(v) || 0).toLocaleString("en-MY");
+function telWA(t) { let d = String(t || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "6" + d; else if (d && !d.startsWith("6")) d = "60" + d; return d; }
+function sapaan() {
+  const p = $("#c-pgl").value, kak = /kak/i.test(p), hello = /^hello/i.test(p);
+  return { p, w: kak ? "kak" : hello ? "boss" : "bos", W: kak ? "Kak" : hello ? "Boss" : "Bos" };
+}
+function guna() {
+  // deposit sebenar = ikut customer, tapi tak boleh kurang dari deposit minimum dalam data
+  const m = semasa; if (!m) return null;
+  if (m.booking) return { m, minta: null, dep: 0, rendah: false };
+  const minta = $("#c-dep").value === "" ? null : Math.max(0, Number($("#c-dep").value) || 0);
+  const dep = minta === null || minta < m.deposit ? m.deposit : minta;
+  return { m, minta, dep, rendah: minta !== null && minta < m.deposit };
+}
+function bina() {
+  const g = guna(); if (!g) return "";
+  const { m, minta, dep, rendah } = g, s = sapaan();
+  const sales = $("#s-nama").value.trim();
+  const nama = $("#c-nama").value.trim(), model = m.model, akh = m.nota ? m.nota : "OTR";
+  if (m.booking) {
+    return `${s.p}${nama ? " " + nama : ""}, saya${sales ? " " + sales : ""} dari New Chen Motor Tebrau. Saya dapat nombor ${s.w} dari TikTok kami. `
+      + `${s.W} tengah cari motor ${model} kan? ${model} sekarang open for booking, anggaran harga RM${num(m.julat[0])} – RM${num(m.julat[1])} ${akh}. Saya attach sekali poster spesifikasi.`;
+  }
+  const p = Number($("#principal").value) || m.loan, k = Number($("#kadar").value) || m.kadar;
+  const bl = bulanan(p, dep, k, m.tahun);
+  let t = `${s.p}${nama ? " " + nama : ""}, saya${sales ? " " + sales : ""} dari New Chen Motor Tebrau. Saya dapat nombor ${s.w} dari TikTok kami. `;
+  if ($("#c-cash").checked) {
+    t += `${s.W} tengah cari motor ${model} kan, nak ambil cash, betul tak? Harga cash ${model} sekarang RM${num(m.harga)} ${akh}. `
+       + `Kalau ${s.w} nak loan pun boleh, deposit minimum RM${num(m.deposit)}, bulanan lebih kurang RM${num(bulanan(p, m.deposit, k, m.tahun))} untuk ${m.tahun} tahun.`;
+  } else if (rendah) {
+    t += `${s.W} tengah cari motor ${model} kan? Untuk ${model}, deposit minimum RM${num(m.deposit)} ya ${s.w}, deposit RM${num(minta)} tak boleh. `
+       + `Dengan deposit RM${num(dep)}, bulanan lebih kurang RM${num(bl)} untuk ${m.tahun} tahun.`;
+  } else if (minta === null) {
+    t += `${s.W} tengah cari motor ${model} kan? Deposit minimum RM${num(dep)}, bulanan lebih kurang RM${num(bl)} untuk ${m.tahun} tahun.`;
+  } else {
+    t += `${s.W} tengah cari motor ${model} kan, deposit RM${num(dep)}, betul tak? Dengan deposit RM${num(dep)}, bulanan lebih kurang RM${num(bl)} untuk ${m.tahun} tahun.`;
+  }
+  return t + " Saya attach sekali poster kiraan penuh.";
+}
+function segar(tulisSemula = false) {
+  const g = guna(); if (!g) return;
+  if (!g.m.booking && Number($("#deposit").value) !== g.dep) { $("#deposit").value = g.dep; kemas(); }
+  $("#c-amaran").hidden = !g.rendah;
+  $("#c-amaran").textContent = g.rendah ? `Deposit RM${num(g.minta)} bawah minimum. Kiraan guna RM${num(g.dep)}.` : "";
+  if (tulisSemula || !ayatDiubah) { $("#c-ayat").value = bina(); ayatDiubah = false; }
+}
+const _pilih = pilih;
+pilih = function (m, buka) { _pilih(m, buka); segar(true); };
+let sorokAsal = null;
+$("#c-cash").onchange = () => {
+  const sk = $("#sorok");
+  if (sk) { if ($("#c-cash").checked) { sorokAsal = sk.checked; sk.checked = false; } else if (sorokAsal !== null) sk.checked = sorokAsal; }
+  lukis(); segar(true);
+};
+for (const id of Object.values(cKey)) $(id).addEventListener("input", () => { if (id === "#c-tel") chatDibuka = ""; segar(true); });
+$("#c-pgl").addEventListener("change", () => segar(true));
+for (const id of ["#principal", "#kadar", "#s-nama"]) $(id).addEventListener("input", () => segar());
+$("#c-ayat").addEventListener("input", () => { ayatDiubah = true; });
+$("#c-chat").onclick = () => {
+  const tel = telWA($("#c-tel").value); if (!tel) { toast("Isi nombor telefon customer dulu."); return; }
+  chatDibuka = tel;
+  const url = `https://wa.me/${tel}?text=${encodeURIComponent($("#c-ayat").value)}`;
+  if (window.NCMK && NCMK.buka) NCMK.buka(url); else window.open(url, "_blank");
+};
+$("#c-share").onclick = async () => {
+  await lukis();
+  const tel = telWA($("#c-tel").value);
+  if (window.NCMK && NCMK.kongsiAyat) { NCMK.kongsiAyat(apk(), namaFail(), chatDibuka && chatDibuka === tel ? "" : $("#c-ayat").value); return; }
+  const f = new File([await blob()], namaFail(), { type: "image/jpeg" });
+  // kalau ayat dah dihantar lewat "Buka chat", share poster sahaja supaya ayat tak berulang
+  const data = chatDibuka && chatDibuka === tel ? { files: [f] } : { files: [f], text: $("#c-ayat").value };
+  if (navigator.canShare && navigator.canShare(data)) { try { await navigator.share(data); } catch (e) { /* dibatalkan */ } }
+  else { $("#simpan").click(); toast("Share tak disokong di sini — poster dah disimpan, attach manual dalam WhatsApp."); }
+};
+// ---------- isi automatik dari link: ?model=XMAX%20300&nama=Faisal&tel=0187679459&pgl=Salam%20bos&dep=2000&cash=1 ----------
+function dariLink() {
+  const q = new URLSearchParams(location.search || location.hash.replace(/^#/, ""));
+  if (!q.get("model") && !q.get("tel")) return;
+  const cari = (q.get("model") || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const m = !cari ? null : DATA.motor.find((x) => x.model.toLowerCase() === cari) || DATA.motor.find((x) => x.model.toLowerCase().includes(cari));
+  // link baru = customer baru: kosongkan maklumat customer sebelum ni supaya tak terhantar ke orang salah
+  chatDibuka = "";
+  $("#c-nama").value = q.get("nama") || "";
+  $("#c-tel").value = q.get("tel") || "";
+  $("#c-pgl").value = q.get("pgl") || "Salam bos"; if ($("#c-pgl").selectedIndex < 0) $("#c-pgl").selectedIndex = 0;
+  $("#c-dep").value = q.get("dep") || "";
+  if ($("#c-cash").checked !== (q.get("cash") === "1")) { $("#c-cash").checked = !$("#c-cash").checked; $("#c-cash").onchange(); }
+  if (m) pilih(m);
+  else {
+    bukaPratonton(); segar(true); $("#c-ayat").value = ""; ayatDiubah = true; $("#c-amaran").hidden = false;
+    $("#c-amaran").textContent = cari ? `Model "${q.get("model")}" tiada dalam kalkulator. Pilih model betul dulu.` : "Link ni tiada nama model. Pilih model dulu.";
+  }
+  setTimeout(() => $(".cust").scrollIntoView({ behavior: "smooth", block: "center" }), 400);
+}
+$("#s-nama").value = baca("ncm_nama", ""); $("#s-tel").value = baca("ncm_tel", "");
+(document.fonts && document.fonts.load ? document.fonts.load("40px Anton") : Promise.resolve()).finally(() => { grid(); if (DATA.motor[0]) pilih(DATA.motor[0], false); dariLink(); });
+
+</script>
+</body>
+</html>

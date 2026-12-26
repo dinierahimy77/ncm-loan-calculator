@@ -1,0 +1,15 @@
+{
+  "name": "NCM Loan Calculator",
+  "short_name": "NCM Loan",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eaf0fa",
+  "theme_color": "#0b2552",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
