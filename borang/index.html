@@ -67,7 +67,7 @@ const D={'(cth: 900101015555)':'(e.g. 900101015555)','Borang Permohonan Loan Mot
 'Maklumat Anda':'Your Details','Isi seperti dalam IC.':'Fill in as shown on your IC.','Nama penuh':'Full name','No. IC':'IC number','Emel':'Email',
 'Berapa lama tinggal di alamat ini':'How long at this address','Status rumah':'Home status','Status perkahwinan':'Marital status','Bilangan tanggungan (anak)':'Number of dependants (children)',
 'No. telefon bimbit':'Mobile number','No. telefon kedua':'Second phone number','Ada nombor kedua':'I have a second number','No. telefon':'Phone number','Nombor telefon':'Phone number','Jawapan anda':'Your answer',
-'Rujukan 1':'Reference 1','Rujukan 2':'Reference 2','Ahli keluarga.':'Family member.','Alamat rujukan sama dengan saya':'Reference address is the same as mine','Hubungan':'Relationship',
+'Rujukan 1':'Reference 1','Rujukan 2':'Reference 2','Ahli keluarga atau kawan.':'Family member or friend.','Alamat rujukan sama dengan saya':'Reference address is the same as mine','Hubungan':'Relationship',
 'Maklumat Pekerjaan':'Employment Details','Nama syarikat':'Company name','Jawatan':'Position','Berapa lama berkhidmat':'Length of service','Tempat kerja di':'Workplace located in',
 'No. telefon syarikat':'Company phone number','Tarikh gaji (haribulan)':'Salary date (day of month)','Poskod Singapura (6 nombor)':'Singapore postal code (6 digits)',
 'Pilih Motor':'Choose Motorcycle','Bayaran bulanan keluar sendiri selepas deposit dan tempoh dipilih.':'Monthly payment appears after you enter the deposit and tenure.',
@@ -108,7 +108,7 @@ const STEPS=[
 sec('Maklumat Anda','Isi seperti dalam IC.')+inp('nama','Nama penuh')+inp('ic','No. IC','inputmode="numeric" maxlength="17" autocomplete="off"',false).replace(' <b>*</b></label>',' <b>*</b> <span class="hint">(cth: 900101015555)</span></label>')+inp('email','Emel','type="email"',false)+loc('a','Alamat terkini')
 +sel('lama','Berapa lama tinggal di alamat ini',tempoh)+sel('rumah','Status rumah',['RUMAH SENDIRI','MENYEWA','RUMAH IBU BAPA'])+sel('kahwin','Status perkahwinan',['BUJANG','BERKAHWIN','DUDA / JANDA'])
 +sel('anak','Bilangan tanggungan (anak)',['0','1','2','3','4','5','6','7','8 ATAU LEBIH'])+phone('hp','No. telefon bimbit','+60',chk('ada2','Ada nombor kedua').replace('id="ada2"','id="ada2" checked'))+phone('hp2','No. telefon kedua','+65'),
-sec('Rujukan 1','Ahli keluarga.')+inp('r1n','Nama penuh')+`<div class="q">${chk('same','Alamat rujukan sama dengan saya').replace('class="chk"','class="chk" style="margin:0"')}</div>`+loc('b','Alamat rujukan')+phone('r1t','No. telefon')+sel('r1h','Hubungan',hub.slice(0,4))
+sec('Rujukan 1','Ahli keluarga atau kawan.')+inp('r1n','Nama penuh')+`<div class="q">${chk('same','Alamat rujukan sama dengan saya').replace('class="chk"','class="chk" style="margin:0"')}</div>`+loc('b','Alamat rujukan')+phone('r1t','No. telefon')+sel('r1h','Hubungan',hub)
 +sec('Rujukan 2')+inp('r2n','Nama penuh')+phone('r2t','No. telefon')+sel('r2h','Hubungan',hub),
 sec('Maklumat Pekerjaan')+inp('syk','Nama syarikat')+inp('jwt','Jawatan')+sel('khid','Berapa lama berkhidmat',tempoh)+sel('negara','Tempat kerja di',['MALAYSIA','SINGAPORE'])
 +loc('c','Alamat tempat kerja','No. unit, jalan')+'<div id="sgbox" style="display:none">'+lines('sga','Alamat tempat kerja (Singapura)','No. unit, jalan')+inp('sgpos','Poskod Singapura (6 nombor)','inputmode="numeric" maxlength="6"',false)+'</div>'
