@@ -60,7 +60,7 @@ const M=[{"c": "Moped", "n": "135LC Fi", "cash": 9850, "loan": 10835, "w": [{"n"
 const $=id=>document.getElementById(id), f=$('f');
 let EN=!/^ms(-|_|$)/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'');
 const L=(ms,en)=>EN?en:ms;
-const D={'Borang Permohonan Loan Motor':'Motorcycle Loan Application Form',
+const D={'(cth: 900101015555)':'(e.g. 900101015555)','Borang Permohonan Loan Motor':'Motorcycle Loan Application Form',
 'New Chen Motor Credit Sdn Bhd. Maklumat tidak disimpan oleh borang ini, hanya dimasukkan ke dalam mesej WhatsApp anda.':'New Chen Motor Credit Sdn Bhd. This form does not store your details; they only go into your WhatsApp message.',
 '* Menunjukkan soalan wajib diisi':'* Indicates a required question',
 'Hantar ke WhatsApp':'Send to WhatsApp','Kembali':'Back','Seterusnya':'Next',
@@ -105,7 +105,7 @@ const hub=['PASANGAN','IBU BAPA','ADIK-BERADIK','SAUDARA MARA','KAWAN'];
 const phone=(id,l,cc='+60',extra='',attr='')=>q(id,l,`<div class="ph"><select class="cc" id="${id}_cc" aria-label="Kod negara">${['+60','+65'].map(c=>`<option${c==cc?' selected':''}>${c}</option>`).join('')}</select><input id="${id}" type="tel" inputmode="tel" placeholder="Nombor telefon"></div>${extra}`,attr);
 const cats=[...new Set(M.map(m=>m.c))];
 const STEPS=[
-sec('Maklumat Anda','Isi seperti dalam IC.')+inp('nama','Nama penuh')+inp('ic','No. IC','inputmode="numeric"',false)+inp('email','Emel','type="email"',false)+loc('a','Alamat terkini')
+sec('Maklumat Anda','Isi seperti dalam IC.')+inp('nama','Nama penuh')+inp('ic','No. IC','inputmode="numeric" maxlength="17" autocomplete="off"',false).replace(' <b>*</b></label>',' <b>*</b> <span class="hint">(cth: 900101015555)</span></label>')+inp('email','Emel','type="email"',false)+loc('a','Alamat terkini')
 +sel('lama','Berapa lama tinggal di alamat ini',tempoh)+sel('rumah','Status rumah',['RUMAH SENDIRI','MENYEWA','RUMAH IBU BAPA'])+sel('kahwin','Status perkahwinan',['BUJANG','BERKAHWIN','DUDA / JANDA'])
 +sel('anak','Bilangan tanggungan (anak)',['0','1','2','3','4','5','6','7','8 ATAU LEBIH'])+phone('hp','No. telefon bimbit','+60',chk('ada2','Ada nombor kedua').replace('id="ada2"','id="ada2" checked'))+phone('hp2','No. telefon kedua','+65'),
 sec('Rujukan 1','Ahli keluarga.')+inp('r1n','Nama penuh')+`<div class="q">${chk('same','Alamat rujukan sama dengan saya').replace('class="chk"','class="chk" style="margin:0"')}</div>`+loc('b','Alamat rujukan')+phone('r1t','No. telefon')+sel('r1h','Hubungan',hub.slice(0,4))
@@ -224,9 +224,12 @@ function show(i){cur=i;steps.forEach((s,n)=>s.hidden=n!=i);$('bar').style.width=
  $('stepname').textContent=L(`Halaman ${i+1} daripada ${steps.length}`,`Page ${i+1} of ${steps.length}`);const last=i==steps.length-1;
  $('back').hidden=!i;$('next').hidden=last;$('send').hidden=!last;$('err').textContent='';window.scrollTo(0,0)}
 function check(){for(let i=0;i<steps.length;i++){if(invalid(i).length){show(i);mark(i);return false}}return true}
-$('next').onclick=()=>{if(mark(cur))show(cur+1)};
+$('next').onclick=()=>{tidyIC();if(mark(cur))show(cur+1)};
 $('back').onclick=()=>show(cur-1);
 const clear=e=>{e.target.closest('.q')?.classList.remove('bad');if(e.target.matches('select:not(.cc)'))dd(e.target)};f.addEventListener('input',clear);f.addEventListener('change',clear);
+$('ic').oninput=()=>{const e=$('ic');let n=0,o='';for(const c of e.value){if(/\d/.test(c)){if(n==12)continue;n++;o+=c}else if(/[-\s]/.test(c))o+=c}if(o!==e.value)e.value=o};
+const tidyIC=()=>{const e=$('ic'),d=e.value.replace(/\D/g,'');if(d.length==12)e.value=d};
+$('ic').addEventListener('change',tidyIC);
 $('ada2').onchange=e=>{const c=$('q_hp2');c.hidden=!e.target.checked;c.style.display=e.target.checked?'':'none'};
 $('send').onclick=()=>{if(!check())return;const a=document.createElement('a');a.href=`https://wa.me/${WA}?text=${encodeURIComponent(text())}`;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
 translate();show(0);
