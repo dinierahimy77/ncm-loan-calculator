@@ -268,9 +268,10 @@ for (const m of DATA.motor) if (m.booking) {
 }
 
 // ---------- katalog ----------
-const JENIS = (m) => m.booking ? "Booking" : /135lc|y15zr|y16zr|ez115|pg-1|z15gt|kriss/.test(m.id) ? "Moped" : /ego|nmax|nvx|xmax|tmax|elit|elegan/.test(m.id) ? "Scooter" : m.tahun > 5 ? "Big bike" : "Sport";
+// Big bike = 250cc ke atas (termasuk XMAX, TMAX, Elegan). Motor sport 155cc (XSR-155, MT-15, R15-M) dalam Moped.
+const JENIS = (m) => m.booking ? "Booking" : /135lc|y15zr|y16zr|ez115|pg-1|z15gt|kriss|xsr-155|mt-15|r15-m/.test(m.id) ? "Moped" : /ego|nmax|nvx|elit/.test(m.id) ? "Scooter" : "Big bike";
 const TAPIS = { Semua: () => true };
-for (const t of ["Moped", "Scooter", "Sport", "Big bike", "Booking"]) TAPIS[t] = (m) => JENIS(m) === t;
+for (const t of ["Moped", "Scooter", "Big bike", "Booking"]) TAPIS[t] = (m) => JENIS(m) === t;
 $("#tapis").innerHTML = Object.keys(TAPIS).map((t) => `<button data-t="${t}">${t}</button>`).join("");
 $("#tapis").onclick = (e) => { const t = e.target.dataset.t; if (t) { st.tapis = t; grid(); } };
 function grid() {
