@@ -59,6 +59,11 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr) 
 .bingkai{position:relative;flex:0 1 auto;min-height:0;display:flex;justify-content:center;width:100%}
 canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:6px;box-shadow:0 10px 30px #14182a33;background:#fff;touch-action:pan-y pinch-zoom}
 .lama{position:absolute;max-width:none!important;max-height:none!important;pointer-events:none}
+.jenis{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%;max-width:320px;border:1px solid var(--garis);border-radius:12px;background:#fff;padding:3px}
+#blok-cash{padding-bottom:16px;margin-bottom:4px;border-bottom:1px solid var(--garis)}
+.jenis button{border:0;border-radius:9px;background:none;min-height:40px;font-weight:700;font-size:16px}
+.jenis button:hover{background:var(--lembut)}
+.jenis button[aria-pressed=true]{background:var(--biru);color:#fff}
 .warna{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:3px;flex:none}
 .warna button{flex:none;border:2px solid transparent;border-radius:10px;background:#fff;padding:5px 9px}
 .warna button:hover{border-color:var(--garis)}
@@ -88,6 +93,7 @@ input::-webkit-inner-spin-button{-webkit-appearance:none}
 .laju button{min-height:44px;border:1px solid var(--garis);border-radius:10px;background:#fff;font-weight:600;font-size:15px;padding:0}
 .laju button:hover{border-color:var(--biru)}
 .laju button[aria-pressed=true]{background:var(--biru);border-color:var(--biru);color:#fff}
+.tempoh{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;margin:0 0 14px}
 .amaran{margin-top:10px;border:1px solid var(--merah);border-radius:10px;padding:10px 12px;font-size:15px;color:#a3121a}
 .amaran button{display:block;border:0;background:none;padding:8px 0 2px;font-weight:700;color:inherit;text-decoration:underline;min-height:36px}
 details{border-block:1px solid var(--garis);margin:16px 0 6px;padding:4px 0}details[open]{padding-bottom:14px}
@@ -95,8 +101,6 @@ summary{min-height:44px;display:flex;align-items:center;justify-content:space-be
 summary::-webkit-details-marker{display:none}
 details[open] summary svg{transform:rotate(180deg)}
 .pautan{align-self:end;height:48px;border:0;background:none;color:var(--biru);font-weight:600;text-decoration:underline;padding:0;min-height:44px}
-.tanda{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 10px;cursor:pointer}
-.tanda input{width:22px;height:22px;accent-color:var(--biru);margin:0}
 .btn{min-height:50px;border-radius:12px;border:1px solid transparent;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;text-decoration:none;text-align:center;line-height:1.15}
 .wa{background:var(--hijau);color:#fff}.wa:hover{background:#0b6235}
 .garis{background:#fff;border-color:#b9bfd0;color:var(--teks)}.garis:hover{border-color:var(--biru);color:var(--biru)}
@@ -124,6 +128,7 @@ dialog .btn{width:100%}
  body.lihat .pentas,body.lihat .kawal{display:flex}
  body.lihat main{padding-bottom:84px}
  .pentas{padding:12px 12px 14px;gap:12px}
+ .jenis{max-width:640px}
  canvas{width:100%;max-width:640px;max-height:none}
  .warna{align-self:stretch;justify-content:safe center}
  .kawal{border:0;max-width:640px;margin:0 auto}
@@ -152,12 +157,20 @@ dialog .btn{width:100%}
     <div class="grid" id="grid"></div>
   </section>
   <section class="pentas" aria-label="Poster">
+    <div class="jenis" id="jenis" role="group" aria-label="Jenis poster" hidden><button data-j="loan">Loan</button><button data-j="cash">Cash</button><button data-j="kiraan" hidden>Kiraan</button></div>
     <div class="bingkai"><canvas id="poster" width="1440" height="1080" role="img"></canvas></div>
     <div class="warna" id="warna"></div>
   </section>
   <section class="kawal" aria-label="Kiraan">
     <div class="isi">
       <div class="loan">
+        <div id="blok-cash" hidden>
+        <label for="tunai">Harga cash</label>
+        <div class="dep">RM<input id="tunai" type="text" inputmode="numeric" maxlength="11" autocomplete="off"></div>
+        <button class="pautan" id="asal-cash" hidden></button>
+        </div>
+        <div id="blok-loan">
+        <div id="blok-tempoh" hidden><span class="lbl" id="l-tempoh">Tempoh (tahun)</span><div class="laju tempoh" id="tempoh" role="group" aria-labelledby="l-tempoh"></div></div>
         <label for="deposit">Deposit</label>
         <div class="dep">RM<input id="deposit" type="text" inputmode="numeric" maxlength="11" autocomplete="off"></div>
         <div class="laju" id="laju"></div>
@@ -170,6 +183,7 @@ dialog .btn{width:100%}
             <button class="pautan" id="asal">Guna nilai asal</button>
           </div>
         </details>
+        </div>
       </div>
       <div class="booking dua baris">
         <div><label for="j-min">Harga dari (RM)</label><input class="med" id="j-min" type="text" inputmode="numeric" maxlength="11" autocomplete="off"></div>
@@ -183,7 +197,7 @@ dialog .btn{width:100%}
           <div><label for="c-pgl">Panggilan</label><select class="med" id="c-pgl"><option>Salam bos</option><option>Salam kak</option><option>Hello boss</option><option>Hello kak</option></select></div>
         </div>
         <div class="baris"><label for="c-tel">No telefon customer</label><div class="tel"><input class="med" id="c-tel" type="tel" inputmode="tel" maxlength="20" autocomplete="off"><a class="btn wa" id="c-chat" target="_blank" rel="noopener">Buka chat</a></div></div>
-        <label class="tanda loan"><input type="checkbox" id="c-cash">Customer nak beli cash</label>
+        <input type="checkbox" id="c-cash" hidden>
         <label for="c-ayat">Mesej</label><textarea class="med" id="c-ayat"></textarea>
       </div>
     </div>
@@ -250,7 +264,7 @@ const simpanLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 
 const baca = (k, l) => { try { return localStorage.getItem(k) ?? l; } catch (e) { return l; } };
 const num = (v) => Math.ceil(Number(v) || 0).toLocaleString("en-MY"), rm = (v) => "RM" + num(v);
 // Medan wang: papar koma setiap 1,000, baca balik sebagai nombor
-const WANG = ["deposit", "harga", "principal", "j-min", "j-max"];
+const WANG = ["deposit", "tunai", "harga", "principal", "j-min", "j-max"];
 const koma = (v) => { const [a, ...b] = String(v ?? "").replace(/[^\d.]/g, "").split("."); return a.replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+$)/g, ",") + (b.length ? "." + b.join("").slice(0, 2) : ""); };
 const duit = (id) => Number($("#" + id).value.replace(/,/g, "")) || 0, isi = (id, v) => { $("#" + id).value = koma(v); };
 document.addEventListener("input", (e) => {
@@ -272,6 +286,17 @@ const rendah = () => !st.m.booking && depMinta() < st.m.deposit;
 const dep = () => rendah() && !st.langgar ? st.m.deposit : depMinta();
 const pokok = () => duit("principal") || st.m.loan;
 const cash = () => duit("harga") || st.m.harga;
+// Dua jenis poster: loan (dengan bulanan) atau cash sahaja. Model booking tiada poster cash sebab harganya anggaran.
+const ADA_CASH = (m) => !m.booking;
+// Poster ketiga: kiraan loan (jumlah loan, interest, jumlah bayaran). Semua model loan (Dinie confirm 31 Dis)
+const ADA_KIRAAN = (m) => !m.booking;
+let pilihKiraan = false;
+const kiraan = () => pilihKiraan && ADA_KIRAAN(st.m);
+// Satu tempoh sahaja, ikut pilihan (asal = tempoh paling panjang). Kadar dipapar setahun: kadar sebulan x 12
+const tempoh = () => st.tempoh && st.tempoh <= st.m.tahun ? st.tempoh : st.m.tahun;
+const kadarSetahun = () => +(kadar() * 12).toFixed(2) + "%";
+const pecahan = (p, d, k, t) => { const loan = Math.max(0, p - d), interest = Math.ceil(+(loan * k / 100 * t * 12).toFixed(6)); return { loan, interest, jumlah: loan + interest, bln: bulanan(p, d, k, t) }; };
+const tunai = () => ADA_CASH(st.m) && $("#c-cash").checked;
 const kadar = () => $("#kadar").value === "" ? st.m.kadar : Number($("#kadar").value) || 0;
 for (const m of DATA.motor) if (m.booking) {
   m.julatAsal = m.julat;
@@ -311,7 +336,7 @@ $("#balik").onclick = () => { if (history.state && history.state.lihat) history.
 addEventListener("popstate", tutup);
 
 function pilih(m, tunjuk = true) {
-  st.m = m; st.warna = -1; st.taip = null; st.langgar = false; ayatDiubah = false; $("#link-amaran").hidden = true;
+  st.m = m; st.tempoh = null; st.warna = -1; st.taip = null; st.langgar = false; ayatDiubah = false; $("#link-amaran").hidden = true;
   isi("harga", m.harga || ""); isi("principal", m.loan || ""); $("#kadar").value = m.kadar || ""; isi("deposit", m.deposit || 0);
   if (m.booking) { isi("j-min", m.julat[0]); isi("j-max", m.julat[1]); }
   for (const e of $$(".loan")) e.hidden = !!m.booking;
@@ -319,6 +344,7 @@ function pilih(m, tunjuk = true) {
   // 5 butang: minimum model, kemudian ribu bulat seterusnya
   const b = m.booking ? [] : [m.deposit]; for (let r = (Math.floor((m.deposit || 0) / 1000) + 1) * 1000; b.length && b.length < 5; r += 1000) b.push(r);
   $("#laju").innerHTML = b.map((d, i) => `<button data-d="${d}">${i ? num(d) : "Min"}</button>`).join("");
+  $("#tempoh").innerHTML = Array.from({ length: m.tahun || 0 }, (_, i) => `<button data-t="${i + 1}" aria-label="${i + 1} tahun">${i + 1}</button>`).join("");
   $("#warna").hidden = m.warna.length < 2;
   const g = (w) => `<span class="g">${w.map((x) => `<img alt="" src="${x.img}">`).join("")}</span>`;
   $("#warna").innerHTML = `<button data-w="-1" title="Semua warna" aria-label="Semua warna">${g(m.warna.slice(0, 3))}</button>` + m.warna.map((w, i) => `<button data-w="${i}" title="${w.nama}" aria-label="${w.nama || "Warna " + (i + 1)}">${g([w])}</button>`).join("");
@@ -337,6 +363,12 @@ function segar() {
     $("#amaran-t").textContent = st.langgar ? `Bawah minimum ${rm(m.deposit)}.` : `Bawah minimum, jadi poster guna ${rm(m.deposit)}.`;
     $("#langgar").textContent = st.langgar ? `Guna minimum ${rm(m.deposit)}` : `Guna ${rm(depMinta())} juga`;
   }
+  const ada = ADA_CASH(m), tn = tunai();
+  $("#jenis").hidden = !ada; $("#blok-cash").hidden = !tn; $("#blok-loan").hidden = tn;
+  for (const b of $$("#jenis button")) { b.setAttribute("aria-pressed", b.dataset.j === jenisKini()); if (b.dataset.j === "kiraan") b.hidden = !ADA_KIRAAN(m); }
+  $("#blok-tempoh").hidden = !kiraan(); for (const b of $$("#tempoh button")) b.setAttribute("aria-pressed", !m.booking && +b.dataset.t === tempoh());
+  if (document.activeElement !== $("#tunai")) isi("tunai", cash());
+  $("#asal-cash").hidden = cash() === m.harga; $("#asal-cash").textContent = `Guna harga asal ${rm(m.harga)}`;
   if (!ayatDiubah) $("#c-ayat").value = bina();
   pautanChat();
   clearTimeout(pemasa); pemasa = setTimeout(lukis, 30);
@@ -348,6 +380,13 @@ $("#deposit").onblur = (e) => { if (e.target.value === "") isi("deposit", st.m.d
 $("#laju").onclick = (e) => { if (e.target.dataset.d) setDep(+e.target.dataset.d); };
 $("#langgar").onclick = () => { st.langgar = !st.langgar; if (!st.langgar) setDep(st.m.deposit); else segar(); };
 $("#harga").oninput = $("#principal").oninput = $("#kadar").oninput = segar;
+const JENIS_POSTER = ["loan", "cash", "kiraan"], jenisKini = () => tunai() ? "cash" : kiraan() ? "kiraan" : "loan";
+$("#jenis").onclick = (e) => { const j = e.target.dataset.j, k = jenisKini(); if (!j || j === k) return; $("#c-cash").checked = j === "cash"; pilihKiraan = j === "kiraan"; arah = Math.sign(JENIS_POSTER.indexOf(j) - JENIS_POSTER.indexOf(k)); ayatDiubah = false; segar(); };
+$("#tempoh").onclick = (e) => { const t = +e.target.dataset.t; if (t) { st.tempoh = t; ayatDiubah = false; segar(); } };
+$("#tunai").oninput = () => { isi("harga", duit("tunai") || ""); segar(); };
+$("#tunai").onfocus = (e) => e.target.select();
+$("#tunai").onblur = () => isi("tunai", cash());
+$("#asal-cash").onclick = () => { isi("harga", st.m.harga); segar(); };
 $("#asal").onclick = () => { isi("harga", st.m.harga); isi("principal", st.m.loan); $("#kadar").value = st.m.kadar; segar(); };
 for (const id of ["#j-min", "#j-max"]) $(id).oninput = () => {
   const m = st.m, a = duit("j-min"), b = duit("j-max"); if (!m.booking || !a || !b) return;
@@ -406,7 +445,9 @@ async function lukisPoster(no) {
   const cv = $("#poster"), c = cv.getContext("2d"), akhir = m.nota || "OTR", tg = TEGAK(), tinggi = tg ? 1920 : H;
   luncur(cv);
   if (cv.height !== tinggi) cv.height = tinggi;
-  cv.setAttribute("aria-label", m.booking ? `Poster booking ${m.model}, anggaran ${rm(m.julat[0])} hingga ${rm(m.julat[1])}` : `Poster ${m.model}, deposit ${rm(d)}, bulanan ${rm(bulanan(p, d, k, m.tahun))} untuk ${m.tahun} tahun`);
+  cv.setAttribute("aria-label", m.booking ? `Poster booking ${m.model}, anggaran ${rm(m.julat[0])} hingga ${rm(m.julat[1])}` : tunai() ? `Poster ${m.model}, harga cash ${rm(cash())}` : kiraan() ? `Poster kiraan ${m.model}, deposit ${rm(d)}, loan ${rm(Math.max(0, p - d))}, ${tempoh()} tahun, bulanan ${rm(bulanan(p, d, k, tempoh()))}` : `Poster ${m.model}, deposit ${rm(d)}, bulanan ${rm(bulanan(p, d, k, m.tahun))} untuk ${m.tahun} tahun`);
+  if (kiraan()) return lukisKiraan(c, tg, { m, d, p, k, nama, tel, ncm, jenama, rakan, lm, gmb, akhir });
+  if (tunai()) return lukisCash(c, tg, { m, warna, nama, tel, ncm, jenama, rakan, lm, gmb, akhir });
   if (tg) return lukisTegak(c, { m, d, p, k, warna, nama, tel, ncm, jenama, rakan, lm, gmb, akhir });
   // Susunan: panel biru kiri (deposit + bulanan), ruang putih kanan (nama, motor, harga), kaki putih
   const A = 150, B = 930, KELABU = "#5a6178", x0 = 48, x1 = 536, X0 = 652, X1 = W - 48, tengah = (X0 + X1) / 2;
@@ -476,11 +517,11 @@ function kaki(c, m, nama, tel, rakan, B, H) {
     if (tel) { const y = dua ? cy + 32 : cy, r = px * 0.52; c.beginPath(); c.arc(x + r, y, r, 0, 7); c.fillStyle = "#0f7a43"; c.fill(); c.save(); c.translate(x + r * 0.36, y - r * 0.64); c.scale(r / 18.7, r / 18.7); c.fillStyle = "#fff"; c.fill(TELEFON); c.restore(); tulis(c, tel, x + px * 1.3, y + px * 0.35, F.t, px, TEKS); }
     muatDalam(c, rakan, 730, B + 20, W - 48, B + 96, 1);
   } else muatDalam(c, rakan, 48, B + 14, W - 48, B + 100);
-  tulis(c, m.booking ? "Harga dan spesifikasi adalah anggaran, tertakluk kepada pengumuman rasmi." : "Tertakluk kepada terma dan syarat serta kelulusan pinjaman.", tel || nama ? W - 48 : W / 2, H - 18, F.n, 19, "#5a6178", tel || nama ? "right" : "center");
+  tulis(c, m.booking ? "Harga dan spesifikasi adalah anggaran, tertakluk kepada pengumuman rasmi." : tunai() ? "Tertakluk kepada terma dan syarat." : kiraan() ? "Anggaran sahaja. Tertakluk kepada terma dan syarat serta kelulusan pinjaman." : "Tertakluk kepada terma dan syarat serta kelulusan pinjaman.", tel || nama ? W - 48 : W / 2, H - 18, F.n, 19, "#5a6178", tel || nama ? "right" : "center");
 }
 const bayang = (c, x, y, w) => { c.save(); c.translate(x, y); c.scale(1, 0.07); const g = c.createRadialGradient(0, 0, 1, 0, 0, w / 2); g.addColorStop(0, "rgba(20,24,42,.32)"); g.addColorStop(1, "rgba(20,24,42,0)"); c.fillStyle = g; c.fillRect(-w / 2, -w / 2, w, w); c.restore(); };
-// Bahagian bawah poster phone (P = atas, B = bawah): cash, petak deposit, petak bulanan. Warna pilihan Dinie: putih bersih, tulisan biru
-const GAYA = { jalur: "#fff", cash: "#2a4499", loan: "#7a8198", latar: "#fff", petak: "#e8edf9", label: "#5a6178", angka: "#2a4499", dep: "#2a4499", tdep: "#fff", tajuk: "#2a4499", garis: "#2a4499" };
+// Bahagian bawah poster phone (P = atas, B = bawah): cash dan loan, kemudian petak deposit dan bulanan (gaya 4, 31 Dis). Warna pilihan Dinie: putih bersih, tulisan biru
+const GAYA = { jalur: "#fff", cash: "#2a4499", loan: "#7a8198", latar: "#fff", petak: "#e8edf9", label: "#5a6178", angka: "#2a4499", kepala: "#c9d4f1", tkepala: "#1f3478", dep: "#2a4499", tdep: "#fff", garis: "#2a4499" };
 function bawah(c, P, B, x, w) {
   c.fillStyle = w.jalur; c.fillRect(0, P - 12, W, 162); c.fillStyle = w.latar; c.fillRect(0, P + 150, W, B - P - 150);
   if (w.garis) { c.fillStyle = w.garis; c.fillRect(48, P - 12, W - 96, 5); c.fillRect(48, B - 5, W - 96, 5); }
@@ -500,13 +541,75 @@ function bawah(c, P, B, x, w) {
   const otr = x.otr === "OTR"; tulis(c, "CASH", 48, P + 108, F.b, 66, w.cash);
   const px = tulis(c, x.cash, 232, P + 118, F.b, 146, w.cash, "left", 540); c.font = F.b(px); const l0 = c.measureText(x.cash).width; if (otr) tulis(c, "OTR", 252 + l0, P + 118, F.b, 58, w.cash); else { tulis(c, "Sebelum", 252 + l0, P + 74, F.b, 40, w.cash); tulis(c, "OTR", 252 + l0, P + 118, F.b, 40, w.cash); }
   tulis(c, `Loan ${x.otr}`, W - 48, P + 54, F.n, 38, w.loan, "right"); tulis(c, x.loan, W - 48, P + 118, F.i, 62, w.loan, "right");
-  // petak deposit tinggi di kiri; kanan: tajuk "Bulanan" ambil petak pertama, kemudian setiap tahun
-  const k = Math.ceil((x.bln.length + 1) / 2), sempit = k > 3, g = sempit ? 12 : 16, y0 = P + 170, y1 = B - (w.garis ? 24 : 20), hT = y1 - y0, X0 = 48, lD = sempit ? 284 : 336;
-  kotak(c, X0, y0, lD, hT, 20, w.dep); tulis(c, x.labelDep, X0 + lD / 2, y0 + 92, F.t, 50, w.tdep, "center", lD - 40); tulis(c, x.dep, X0 + lD / 2 - 3, y0 + 210, F.b, 118, w.tdep, "center", lD - 44);
-  const XR = X0 + lD + g, l = (W - 48 - XR - g * (k - 1)) / k, h = (hT - g) / 2;
-  tulis(c, "Bulanan", XR + l / 2, y0 + h / 2 + 22, F.b, 72, w.tajuk, "center", l - 12);
-  let pb = 84; c.font = F.b(pb); while (Math.max(...x.bln.map(([, b]) => c.measureText(b).width)) > l - (sempit ? 16 : 36)) c.font = F.b(pb -= 2);
-  x.bln.forEach(([a, b], i) => { const n = i + 1, X = XR + (n % k) * (l + g), Y = y0 + Math.floor(n / k) * (h + g); kotak(c, X, Y, l, h, 18, w.petak); tulis(c, a, X + l / 2, Y + 48, F.n, sempit ? 36 : 42, w.label, "center"); tulis(c, b, X + l / 2 - 2, Y + h / 2 + 24 + pb * 0.35, F.b, pb, w.angka, "center"); });
+  // petak sama besar: deposit, kemudian setiap tahun (5 tahun = 3x2, 7 tahun = 4x2). Harga dan "/bulan" di tengah sebagai satu
+  const petak = [[x.labelDep, x.dep, 1], ...x.bln], k = Math.ceil(petak.length / 2), g = k > 3 ? 12 : 16, y0 = P + 166, l = (W - 96 - g * (k - 1)) / k, h = (B - 22 - y0 - g) / 2, pl = k > 3 ? 32 : 37, js = k > 3 ? 6 : 10;
+  c.font = F.i(pl); const sb = c.measureText("/bulan").width; let ph = 76; c.font = F.b(ph);
+  while (Math.max(...x.bln.map(([, b]) => c.measureText(b).width)) + sb + js > l - (k > 3 ? 16 : 34)) c.font = F.b(ph -= 2);
+  petak.forEach(([a, b, dep], i) => {
+    const X = 48 + (i % k) * (l + g), Y = y0 + Math.floor(i / k) * (h + g), t = X + l / 2, yh = Y + h - 15;
+    kotak(c, X, Y, l, h, 18, dep ? w.dep : w.petak); if (!dep) { c.beginPath(); c.roundRect(X, Y, l, 54, [18, 18, 0, 0]); c.fillStyle = w.kepala; c.fill(); }
+    tulis(c, a, t, Y + 40, F.n, 37, dep ? w.tdep : w.tkepala, "center", l - 24);
+    if (dep) { tulis(c, b, t, yh, F.b, 76, w.tdep, "center", l - 30); return; }
+    c.font = F.b(ph); const lb = c.measureText(b).width, x0 = t - (lb + js + sb) / 2; tulis(c, b, x0, yh, F.b, ph, w.angka); tulis(c, "/bulan", x0 + lb + js, yh, F.i, pl, w.label);
+  });
+}
+// Poster cash (pilihan Dinie, gaya 4): nama model, harga cash di bawahnya, motor berdiri atas lantai biru muda. phone 3:4, laptop 4:3
+function barisCash(c, y, px, akhir) {
+  const harga = rm(cash()), otr = akhir.toUpperCase(); let a, b, d, g;
+  for (;; px -= 2) { c.font = F.b(px * 0.42); a = c.measureText("CASH").width; d = c.measureText(otr).width; c.font = F.b(px); b = c.measureText(harga).width; g = px * 0.17; if (a + b + d + 2 * g <= W - 120 || px < 60) break; }
+  const x = (W - a - b - d - 2 * g) / 2;
+  tulis(c, "CASH", x, y, F.b, px * 0.42, BIRU); tulis(c, harga, x + a + g, y, F.b, px, BIRU); tulis(c, otr, x + a + b + 2 * g, y, F.b, px * 0.42, BIRU);
+}
+function lukisCash(c, tegak, { m, warna, nama, tel, ncm, jenama, rakan, lm, gmb, akhir }) {
+  const n = gmb.length, u = tegak ? { H: 1920, B: 1790, lantai: 1640, atas: 740, muda: 1240, logo: 150, harga: 168, nama: 38, jarak: 68, lebar: n > 1 ? 1400 : 1330 }
+    : { H, B: 930, lantai: 862, atas: 306, muda: 640, logo: 96, harga: 124, nama: 27, jarak: 44, lebar: 1340 };
+  c.fillStyle = "#fff"; c.fillRect(0, 0, W, u.H); c.fillStyle = "#e8edf9"; c.fillRect(0, u.muda, W, u.B - u.muda);
+  if (tegak) muatDalam(c, ncm, 48, 24, 270, 176, 0); else muatDalam(c, ncm, 48, 18, 260, 134, 0);
+  if (jenama) { if (tegak) muatDalam(c, jenama, 1090, 36, W - 48, 156, 1); else muatDalam(c, jenama, 1090, 28, W - 48, 122, 1); } else tulis(c, m.jenama.toUpperCase(), W - 48, tegak ? 120 : 94, F.b, tegak ? 64 : 60, MERAH, "right");
+  const nisbah = gmb.reduce((a, i) => a + (i ? i.width / i.height : 1.25), 0) / n, tindih = tegak ? (n > 3 ? 0.28 : n > 2 ? 0.36 : 0.5) : n > 3 ? 0.42 : 0.62;
+  const l = Math.min(u.lebar / (1 + tindih * (n - 1)), (u.lantai - u.atas) * nisbah), t = l / nisbah;
+  // phone: motor rendah tinggalkan ruang di atas, jadi nama dan harga turun sikit supaya seimbang
+  const turun = tegak ? Math.min(80, (u.lantai - t - u.atas) / 2) : 0;
+  logoModel(c, m, lm, tegak ? 330 + turun : 92, u.logo); barisCash(c, tegak ? 600 + turun : 262, u.harga, akhir);
+  barisMotor(c, m, gmb, l, t, tindih, u.lantai);
+  const nw = warna.map((w) => w.nama).filter(Boolean).join("   •   "); if (nw) tulis(c, nw, 720, u.lantai + u.jarak, F.n, u.nama, "#5a6178", "center", W - 120);
+  kaki(c, m, nama, tel, rakan, u.B, u.H);
+}
+// Poster kiraan: satu tempoh sahaja, diterangkan baris demi baris daripada harga loan sampai bulanan
+function lukisKiraan(c, tegak, { m, d, p, k, nama, tel, ncm, jenama, rakan, lm, gmb, akhir }) {
+  const tinggi = tegak ? 1920 : H, B = tegak ? 1790 : 930, MUDA = "#e8edf9", KEPALA = "#c9d4f1", KELABU = "#5a6178", GELAP = "#1f3478", n = gmb.length, t = tempoh(), x = pecahan(p, d, k, t);
+  c.fillStyle = "#fff"; c.fillRect(0, 0, W, tinggi);
+  if (tegak) muatDalam(c, ncm, 48, 24, 270, 176, 0); else muatDalam(c, ncm, 48, 18, 260, 134, 0);
+  if (jenama) { if (tegak) muatDalam(c, jenama, 1090, 36, W - 48, 156, 1); else muatDalam(c, jenama, 1090, 28, W - 48, 122, 1); } else tulis(c, m.jenama.toUpperCase(), W - 48, tegak ? 120 : 94, F.b, tegak ? 64 : 60, MERAH, "right");
+  // motor kecil sahaja, angka yang utama
+  const nisbah = gmb.reduce((a, i) => a + (i ? i.width / i.height : 1.25), 0) / n, tindih = n > 3 ? 0.28 : n > 2 ? 0.36 : 0.5, motor = (lebar, atas, lantai) => { const l = Math.min(lebar / (1 + tindih * (n - 1)), (lantai - atas) * nisbah); barisMotor(c, m, gmb, l, l / nisbah, tindih, lantai); };
+  if (tegak) { logoModel(c, m, lm, 256, 108); motor(980, 340, 800); } else { c.save(); c.translate(-396, 0); logoModel(c, m, lm, 206, 62, 530); motor(540, 262, 640); c.restore(); }
+  // senarai kiraan; baris jumlah lebih gelap
+  const baris = [[`Harga loan ${akhir}`, rm(p)], [d ? "Deposit" : "Tanpa deposit", (d ? "\u2212 " : "") + rm(d)], ["Jumlah loan", rm(x.loan), 1], ["Kadar interest", `${kadarSetahun()} setahun`], [`Interest ${t} tahun`, "+ " + rm(x.interest)], ["Jumlah bayaran balik", rm(x.jumlah), 1]];
+  const X = tegak ? 48 : 640, L = W - 48 - X, y0 = tegak ? 846 : 170, y1 = tegak ? 1506 : 906, h = (y1 - y0) / baris.length, pd = tegak ? 40 : 32, tk = tegak ? 44 : 36, ta = tegak ? 66 : 56;
+  c.save(); c.beginPath(); c.roundRect(X, y0, L, y1 - y0, 20); c.clip();
+  baris.forEach(([, , tebal], i) => { c.fillStyle = tebal ? KEPALA : MUDA; c.fillRect(X, y0 + i * h, L, h + 1); if (i) { c.fillStyle = "#fff"; c.fillRect(X, y0 + i * h - 2, L, 4); } }); c.restore();
+  baris.forEach(([a, b, tebal], i) => { const y = y0 + i * h + h / 2; tulis(c, a, X + pd, y + tk * 0.35, tebal ? F.t : F.n, tk, tebal ? GELAP : KELABU, "left", L * 0.5); tulis(c, b, X + L - pd, y + ta * 0.35, F.b, ta, BIRU, "right", L * 0.5); });
+  // kotak bulanan
+  const bx = 48, bl = tegak ? W - 96 : 552, by = tegak ? 1530 : 686, bh = tegak ? 232 : 220; kotak(c, bx, by, bl, bh, 24, BIRU);
+  if (tegak) {
+    tulis(c, "Bulanan", bx + pd, by + 108, F.t, 60, "#fff"); tulis(c, `${t} tahun (${t * 12} bulan)`, bx + pd, by + 166, F.n, 42, "#d5ddf5");
+    c.font = F.i(48); const sb = c.measureText("/bulan").width; tulis(c, "/bulan", bx + bl - pd, by + 168, F.i, 48, "#d5ddf5", "right"); tulis(c, rm(x.bln), bx + bl - pd - sb - 16, by + 168, F.b, 156, "#fff", "right", 640);
+  } else {
+    tulis(c, `Bulanan ${t} tahun (${t * 12} bulan)`, bx + bl / 2, by + 62, F.n, 34, "#d5ddf5", "center", bl - 40);
+    c.font = F.i(34); const sb = c.measureText("/bulan").width; c.font = F.b(116); const lb = c.measureText(rm(x.bln)).width, x0 = bx + (bl - lb - sb - 12) / 2; tulis(c, rm(x.bln), x0, by + 172, F.b, 116, "#fff"); tulis(c, "/bulan", x0 + lb + 12, by + 172, F.i, 34, "#d5ddf5");
+  }
+  kaki(c, m, nama, tel, rakan, B, tinggi);
+}
+function logoModel(c, m, lm, cy, tinggi, maks = tinggi > 110 ? 840 : 720) {
+  if (!lm) { tulis(c, m.model.toUpperCase(), 720, cy + tinggi * 0.3, F.b, tinggi * 0.9, TEKS, "center", maks); return; }
+  const ak = (m.akhirLogo || "").toUpperCase(), nis = lm.width / lm.height, pa = Math.round(tinggi * 0.565); c.font = F.b(pa); const aw = ak ? c.measureText(ak).width + 20 : 0;
+  const lh = Math.min(tinggi * 1.37, tinggi * (m.logoSkala || 1), (maks - aw) / nis), lw = lh * nis, lx = 720 - (lw + aw) / 2, ly = cy - lh / 2;
+  c.drawImage(lm, lx, ly, lw, lh); if (ak) tulis(c, ak, lx + lw + 20, ly + lh, F.b, pa, MERAH);
+}
+function barisMotor(c, m, gmb, l, t, tindih, lantai) {
+  const mula = 720 - l * (1 + tindih * (gmb.length - 1)) / 2, urut = [...gmb.keys()]; if (m.hadap !== "kiri") urut.reverse();
+  for (const i of urut) { const im = gmb[i]; if (!im) continue; const s = Math.min(l / im.width, t / im.height), w = im.width * s, h = im.height * s, x = mula + i * l * tindih + l / 2; bayang(c, x, lantai - 4, w); c.drawImage(im, x - w / 2, lantai - h, w, h); }
 }
 // Poster phone 3:4: motor sebaris dan besar di atas; kotak biru 1/4 poster di bawah (kiri harga cash, loan, deposit; kanan bulanan)
 function lukisTegak(c, { m, d, p, k, warna, nama, tel, ncm, jenama, rakan, lm, gmb, akhir }) {
@@ -516,18 +619,14 @@ function lukisTegak(c, { m, d, p, k, warna, nama, tel, ncm, jenama, rakan, lm, g
   if (jenama) muatDalam(c, jenama, 1090, 36, W - 48, 156, 1); else tulis(c, m.jenama.toUpperCase(), W - 48, 120, F.b, 64, MERAH, "right");
   // motor sebaris, lebih bertindih daripada poster laptop supaya setiap satu besar
   const lantai = 1200, nisbah = gmb.reduce((a, i) => a + (i ? i.width / i.height : 1.25), 0) / n, tindih = n > 3 ? 0.28 : n > 2 ? 0.36 : 0.5;
-  const l = Math.min((n > 1 ? 1400 : 1380) / (1 + tindih * (n - 1)), (lantai - 350) * nisbah), t = l / nisbah, mula = 720 - l * (1 + tindih * (n - 1)) / 2;
+  const l = Math.min((n > 1 ? 1400 : 1380) / (1 + tindih * (n - 1)), (lantai - 350) * nisbah), t = l / nisbah;
   // nama model: tengah antara logo atas dan bumbung motor
   const cy = Math.min(316, (186 + lantai - t) / 2);
-  if (lm) {
-    const ak = (m.akhirLogo || "").toUpperCase(), nis = lm.width / lm.height; let pa = 70; c.font = F.b(pa); const aw = ak ? c.measureText(ak).width + 20 : 0;
-    const lh = Math.min(170, 124 * (m.logoSkala || 1), (840 - aw) / nis), lw = lh * nis, lx = 720 - (lw + aw) / 2, ly = cy - lh / 2;
-    c.drawImage(lm, lx, ly, lw, lh); if (ak) tulis(c, ak, lx + lw + 20, ly + lh, F.b, pa, MERAH);
-  } else tulis(c, m.model.toUpperCase(), 720, cy + 36, F.b, 110, TEKS, "center", 1000);
-  const urut = [...gmb.keys()]; if (m.hadap !== "kiri") urut.reverse();
-  for (const i of urut) { const im = gmb[i]; if (!im) continue; const s = Math.min(l / im.width, t / im.height), w = im.width * s, h = im.height * s, x = mula + i * l * tindih + l / 2; bayang(c, x, lantai - 4, w); c.drawImage(im, x - w / 2, lantai - h, w, h); }
+  logoModel(c, m, lm, cy, 124);
+  barisMotor(c, m, gmb, l, t, tindih, lantai);
   const nw = warna.map((w) => w.nama).filter(Boolean).join("   •   "); if (nw) tulis(c, nw, 720, 1266, F.n, 36, "#5a6178", "center", W - 120);
-  bawah(c, P, B, m.booking ? { booking: true, otr: akhir, julat: `${rm(m.julat[0])} – ${rm(m.julat[1])}`, spec: m.spec } : { otr: akhir, cash: rm(cash()), loan: rm(p), dep: rm(d), labelDep: d ? "Deposit" : "Tanpa deposit", bln: Array.from({ length: m.tahun }, (_, i) => [`${i + 1} tahun`, rm(bulanan(p, d, k, i + 1))]) }, GAYA);
+  const isiBawah = m.booking ? { booking: true, otr: akhir, julat: `${rm(m.julat[0])} – ${rm(m.julat[1])}`, spec: m.spec } : { otr: akhir, cash: rm(cash()), loan: rm(p), dep: rm(d), labelDep: d ? "Deposit" : "Tanpa deposit", bln: Array.from({ length: m.tahun }, (_, i) => [`${i + 1} tahun`, rm(bulanan(p, d, k, i + 1))]) };
+  bawah(c, P, B, isiBawah, GAYA);
   kaki(c, m, nama, tel, rakan, B, H);
 }
 
@@ -536,7 +635,7 @@ matchMedia("(max-width:1000px)").addEventListener("change", () => { if (st.m) lu
 
 // ---------- simpan / share / salin ----------
 let pt; function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(pt); pt = setTimeout(() => e.classList.remove("on"), 3200); }
-const namaFail = () => `NCM_${st.m.model.replace(/[^A-Za-z0-9]+/g, "-")}_${st.m.booking ? "Booking" : "Loan_RM" + Math.round(dep())}.jpg`;
+const namaFail = () => `NCM_${st.m.model.replace(/[^A-Za-z0-9]+/g, "-")}_${st.m.booking ? "Booking" : tunai() ? "Cash_RM" + Math.round(cash()) : (kiraan() ? `Kiraan_${tempoh()}tahun_RM` : "Loan_RM") + Math.round(dep())}.jpg`;
 const blob = async (jenis = "image/jpeg") => { await lukis(); return new Promise((r) => $("#poster").toBlob(r, jenis, 0.94)); };
 // Dalam app Android (APK) semua melalui jambatan window.NCMK, sama seperti versi asal
 const apk = async () => { await lukis(); return $("#poster").toDataURL("image/jpeg", 0.94).split(",")[1]; };
@@ -572,12 +671,12 @@ function bina() {
   const m = st.m, s = sapaan(), sales = $("#s-nama").value.trim(), nama = $("#c-nama").value.trim(), model = m.model, akh = m.nota || "OTR";
   let t = `${s.p}${nama ? " " + nama : ""}, saya${sales ? " " + sales : ""} dari New Chen Motor Tebrau. Saya dapat nombor ${s.w} dari TikTok kami. `;
   if (m.booking) return t + `${s.W} tengah cari motor ${model} kan? ${model} sekarang open for booking, anggaran harga RM${num(m.julat[0])} – RM${num(m.julat[1])} ${akh}. Saya attach sekali poster spesifikasi.`;
-  const d = dep(), k = kadar(), p = pokok(), bl = `bulanan lebih kurang RM${num(bulanan(p, d, k, m.tahun))} untuk ${m.tahun} tahun.`;
+  const d = dep(), k = kadar(), p = pokok(), th = kiraan() ? tempoh() : m.tahun, bl = `bulanan lebih kurang RM${num(bulanan(p, d, k, th))} untuk ${th} tahun.`;
   if ($("#c-cash").checked) t += `${s.W} tengah cari motor ${model} kan, nak ambil cash, betul tak? Harga cash ${model} sekarang RM${num(cash())} ${akh}. Kalau ${s.w} nak loan pun boleh, deposit minimum RM${num(m.deposit)}, bulanan lebih kurang RM${num(bulanan(p, m.deposit, k, m.tahun))} untuk ${m.tahun} tahun.`;
   else if (rendah() && !st.langgar) t += `${s.W} tengah cari motor ${model} kan? Untuk ${model}, deposit minimum RM${num(m.deposit)} ya ${s.w}, deposit RM${num(depMinta())} tak boleh. Dengan deposit RM${num(d)}, ${bl}`;
   else if (st.taip === null || d === m.deposit) t += `${s.W} tengah cari motor ${model} kan? Deposit minimum RM${num(d)}, ${bl}`;
   else t += `${s.W} tengah cari motor ${model} kan, deposit RM${num(d)}, betul tak? Dengan deposit RM${num(d)}, ${bl}`;
-  return t + " Saya attach sekali poster kiraan penuh.";
+  return t + (tunai() ? " Saya attach sekali poster harga cash." : " Saya attach sekali poster kiraan penuh.");
 }
 function pautanChat() { const t = telWA($("#c-tel").value); if (t) $("#c-chat").href = `https://wa.me/${t}?text=${encodeURIComponent($("#c-ayat").value)}`; else $("#c-chat").removeAttribute("href"); $("#c-chat").tabIndex = 0; }
 $("#c-tel").oninput = () => { chatDibuka = ""; pautanChat(); };
@@ -605,10 +704,10 @@ function dariLink() {
 // ---------- mula ----------
 $("#cap").src = DATA.logo.atas;
 const medan = ["principal", "kadar", "c-nama", "c-tel", "c-pgl", "c-ayat", "harga"], hot = window.claude && claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ id: st.m.id, w: st.warna, taip: st.taip, langgar: st.langgar, cash: $("#c-cash").checked, mesej: $("#c-guna").checked, ubah: ayatDiubah, lihat: document.body.classList.contains("lihat"), v: medan.map((i) => $("#" + i).value) }));
+if (hot && hot.snapshot) hot.snapshot(() => ({ id: st.m.id, w: st.warna, taip: st.taip, langgar: st.langgar, cash: $("#c-cash").checked, kiraan: pilihKiraan, tempoh: st.tempoh, mesej: $("#c-guna").checked, ubah: ayatDiubah, lihat: document.body.classList.contains("lihat"), v: medan.map((i) => $("#" + i).value) }));
 const mula = (s) => {
   grid(); const m = s && DATA.motor.find((x) => x.id === s.id); pilih(m || DATA.motor[0], !!(m && s.lihat));
-  if (m && s.v) { medan.forEach((i, n) => { if (s.v[n] !== undefined) $("#" + i).value = WANG.includes(i) ? koma(s.v[n]) : s.v[n]; }); st.warna = s.w; st.taip = s.taip; st.langgar = s.langgar; $("#c-cash").checked = s.cash; suis(!!s.mesej); ayatDiubah = s.ubah; if (s.taip !== null) isi("deposit", s.taip); segar(); } else dariLink();
+  if (m && s.v) { medan.forEach((i, n) => { if (s.v[n] !== undefined) $("#" + i).value = WANG.includes(i) ? koma(s.v[n]) : s.v[n]; }); st.warna = s.w; st.taip = s.taip; st.langgar = s.langgar; $("#c-cash").checked = s.cash; pilihKiraan = !!s.kiraan; st.tempoh = s.tempoh || null; suis(!!s.mesej); ayatDiubah = s.ubah; if (s.taip !== null) isi("deposit", s.taip); segar(); } else dariLink();
 };
 if (hot && hot.ready) hot.ready(mula); else mula(null);
 if (document.fonts) Promise.all([F.b, F.i, F.n, F.t].map((f) => document.fonts.load(f(40)))).then(() => lukis()).catch(() => {});
