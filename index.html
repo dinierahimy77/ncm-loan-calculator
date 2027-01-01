@@ -34,7 +34,7 @@ header button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid
 header button:hover{background:#ffffff1f}
 header button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-main{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr) 340px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr) 316px}
 .katalog{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--garis)}
 .alat{padding:14px 14px 10px;display:grid;gap:10px}
 .cari{position:relative}
@@ -116,7 +116,17 @@ dialog .btn{width:100%}
 #toast{position:fixed;left:50%;bottom:90px;translate:-50% 0;background:var(--teks);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 #toast.on{opacity:1}
 
-@media(max-width:1180px) and (min-width:1001px){main{grid-template-columns:260px minmax(0,1fr) 330px}}
+@media(max-width:1180px) and (min-width:1001px){main{grid-template-columns:240px minmax(0,1fr) 300px}}
+@media(min-width:1001px){
+ .pentas{padding:16px}
+ .bingkai{flex:1;height:100%;align-items:center}
+ .jenis{max-width:none;margin-bottom:12px;background:var(--lembut)}
+ .warna{gap:6px;overflow:visible;padding:0;margin-bottom:16px}
+ .warna button{flex:1 1 0;min-width:0;max-width:96px;padding:4px 3px;background:var(--lembut)}
+ .warna .g{height:44px}
+ .warna .g img{height:auto;max-height:44px;min-width:0;width:100%}
+ .warna .g img+img{margin-left:-34%}
+}
 @media(max-width:1000px){
  html,body{height:auto}body{min-height:100dvh}
  main{display:block;overflow-x:clip}
@@ -325,6 +335,12 @@ const telefon = () => matchMedia("(max-width:1000px)").matches;
 const gerakOk = () => !matchMedia("(prefers-reduced-motion:reduce)").matches && !!document.body.animate;
 const LAJU = { duration: 260, easing: "cubic-bezier(.22,.7,.25,1)" };
 const masuk = (el, dx) => { if (gerakOk()) el.animate([{ transform: `translateX(${dx}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], LAJU); };
+// Phone: pilihan jenis dan warna di atas dan bawah poster. Laptop: kedua-duanya dalam control panel, supaya poster penuh ruang tengah dan tak berganjak bila tukar model
+const susunPilihan = () => {
+  if (telefon()) { $(".pentas").prepend($("#jenis")); $(".pentas").append($("#warna")); } else $(".isi").prepend($("#jenis"), $("#warna"));
+  if (st.m) $("#warna").hidden = telefon() && st.m.warna.length < 2;
+};
+susunPilihan();
 let skrol = 0;
 function buka() {
   if (!telefon() || document.body.classList.contains("lihat")) return;
@@ -345,9 +361,9 @@ function pilih(m, tunjuk = true) {
   const b = m.booking ? [] : [m.deposit]; for (let r = (Math.floor((m.deposit || 0) / 1000) + 1) * 1000; b.length && b.length < 5; r += 1000) b.push(r);
   $("#laju").innerHTML = b.map((d, i) => `<button data-d="${d}">${i ? num(d) : "Min"}</button>`).join("");
   $("#tempoh").innerHTML = Array.from({ length: m.tahun || 0 }, (_, i) => `<button data-t="${i + 1}" aria-label="${i + 1} tahun">${i + 1}</button>`).join("");
-  $("#warna").hidden = m.warna.length < 2;
+  $("#warna").hidden = telefon() && m.warna.length < 2;
   const g = (w) => `<span class="g">${w.map((x) => `<img alt="" src="${x.img}">`).join("")}</span>`;
-  $("#warna").innerHTML = `<button data-w="-1" title="Semua warna" aria-label="Semua warna">${g(m.warna.slice(0, 3))}</button>` + m.warna.map((w, i) => `<button data-w="${i}" title="${w.nama}" aria-label="${w.nama || "Warna " + (i + 1)}">${g([w])}</button>`).join("");
+  $("#warna").innerHTML = `<button data-w="-1" title="Semua warna" aria-label="Semua warna">${g(m.warna.slice(0, 3))}</button>` + (m.warna.length < 2 ? [] : m.warna).map((w, i) => `<button data-w="${i}" title="${w.nama}" aria-label="${w.nama || "Warna " + (i + 1)}">${g([w])}</button>`).join("");
   $("#warna").scrollLeft = 0;
   for (const k of $$(".kad")) k.setAttribute("aria-pressed", k.dataset.id === m.id);
   if (tunjuk) buka();
@@ -631,7 +647,7 @@ function lukisTegak(c, { m, d, p, k, warna, nama, tel, ncm, jenama, rakan, lm, g
 }
 
 // phone dipusing atau tetingkap diubah saiz: tukar susunan poster
-matchMedia("(max-width:1000px)").addEventListener("change", () => { if (st.m) lukis(); });
+matchMedia("(max-width:1000px)").addEventListener("change", () => { susunPilihan(); if (st.m) lukis(); });
 
 // ---------- simpan / share / salin ----------
 let pt; function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(pt); pt = setTimeout(() => e.classList.remove("on"), 3200); }
